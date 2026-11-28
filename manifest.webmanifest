@@ -1,0 +1,12 @@
+{
+  "name": "G · LADDER",
+  "short_name": "G Ladder",
+  "description": "Го 9 × 9, 13 × 13 и 19 × 19 с ботом твоего ранга",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111316",
+  "theme_color": "#111316",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }]
+}
