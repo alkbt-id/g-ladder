@@ -480,19 +480,27 @@ function sidePanel(shown) {
   const rank = el('div', 'rank');
   rank.append(el('span', 'rank-label', 'Твой ранг'), el('span', 'rank-value', rankText(board.kyu)),
     button(`Партии · ${board.history.length}`, 'link games-link', openGames));
-  side.append(boardChoice(), rank);
+  // Two parts: the board, rank and players with the button that starts a game, then the game's state and actions.
+  // Side by side on a wide upright screen, so the panel is short and the board keeps the whole width; elsewhere one
+  // column, as if the parts were not there, with the start button moved back under the game's state (style.css).
+  const head = el('div', 'side-part');
+  const body = el('div', 'side-part');
+  side.append(head, body);
+  head.append(boardChoice(), rank);
   if (!game) {
-    side.append(el('p', 'muted', `Партия ${sizeName(state.size)} с ботом твоего ранга. Победа поднимает ранг на ступень, поражение опускает. Слабее ${rankText(botFloorKyu)} бот играет как ${rankText(botFloorKyu)} и даёт фору. У каждой доски свой ранг.`),
-      button('Начать партию', 'primary', startGame));
+    body.append(el('p', 'muted', `Партия ${sizeName(state.size)} с ботом твоего ранга. Победа поднимает ранг на ступень, поражение опускает. Слабее ${rankText(botFloorKyu)} бот играет как ${rankText(botFloorKyu)} и даёт фору. У каждой доски свой ранг.`));
+    head.append(button('Начать партию', 'primary start', startGame));
   } else {
     const players = el('div', 'players');
     players.append(playerRow(game.color, 'Ты', shown.captured[game.color]), playerRow(3 - game.color, `Бот · ${rankText(Math.min(game.kyu, botFloorKyu))}`, shown.captured[3 - game.color]));
-    side.append(players);
+    head.append(players);
     const handicap = handicapText(game);
-    if (handicap) side.append(el('p', 'handicap', handicap));
-    if (game.status === 'over') side.append(resultBlock(game), button('Новая партия', 'primary', startGame));
-    else if (problem) {
-      side.append(el('p', 'status error', `KataGo не ответил: ${problem}`), button('Повторить', 'primary', retry));
+    if (handicap) head.append(el('p', 'handicap', handicap));
+    if (game.status === 'over') {
+      body.append(resultBlock(game));
+      head.append(button('Новая партия', 'primary start', startGame));
+    } else if (problem) {
+      body.append(el('p', 'status error', `KataGo не ответил: ${problem}`), button('Повторить', 'primary', retry));
     } else {
       const actions = el('div', 'actions');
       const open = yourTurn();
@@ -501,14 +509,14 @@ function sidePanel(shown) {
         button(resignAsked ? 'Точно сдаться?' : 'Сдаться', resignAsked ? 'outline danger' : 'outline', resign, !open));
       const status = el('p', 'status', statusText(shown));
       if (busy && download) status.id = 'download';
-      side.append(status, actions);
+      body.append(status, actions);
     }
   }
-  if (download && !busy) side.append(Object.assign(el('p', 'muted', downloadText()), { id: 'download' }));
-  if (note) side.append(el('p', 'note', note));
+  if (download && !busy) body.append(Object.assign(el('p', 'muted', downloadText()), { id: 'download' }));
+  if (note) body.append(el('p', 'note', note));
   const rules = el('p', 'rules muted', `${sizeName(state.size)} · японские правила · коми ${numberText(game?.komi ?? evenKomi)}${version ? ` · версия ${version}` : ''}`);
   rules.append(' · ', button(soundOn() ? 'выключить звук' : 'включить звук', 'link', toggleSound));
-  side.append(rules);
+  body.append(rules);
   return side;
 }
 function toggleSound() {
