@@ -19,6 +19,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { cursor: default; opacity: .4; }
 button:focus-visible { outline: 2px solid var(--wood); outline-offset: 2px; }
 
+/* Safari 26 on the iPhone and iPad blurs the page under the status bar unless a fixed, full-width element with a
+   solid background touches the top edge: then it extends that colour instead (same fix as in lean-game, checked on
+   the iPhone and iPad 2026-12-02). Over 10 px tall, so WebKit reads its colour from CSS; the board starts below it.
+   In the side-by-side layout its right end takes the panel's colour, so it does not show over the panel. */
+.status-strip { position: fixed; top: 0; left: 0; right: 0; z-index: 1; height: calc(env(safe-area-inset-top) + 12px); background: var(--ground); pointer-events: none; }
+@media (min-width: 721px) {
+  body:has(.side) .status-strip {
+    --right: env(safe-area-inset-right);
+    background: linear-gradient(to left, transparent var(--right), var(--panel) var(--right) calc(var(--right) + 299px), var(--line) calc(var(--right) + 299px) calc(var(--right) + 300px), transparent calc(var(--right) + 300px)) var(--ground);
+  }
+}
+
 /* Fixed to the screen: on the iPhone home screen 100dvh is taller than the space the page gets. */
 #app { position: fixed; inset: 0; display: flex; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 .board-area { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; padding: 24px; }
@@ -89,20 +101,23 @@ button:focus-visible { outline: 2px solid var(--wood); outline-offset: 2px; }
   /* The panel takes the height its content needs, the board the rest; no 100dvh, which on the iPhone
      home screen is taller than the space the page gets and cut the panel off below. */
   html { background: var(--panel); }
-  .board-area { flex: 1 1 0; min-height: 0; padding: 6px; }
+  /* The board as wide as the screen: the wood's own margin is the only edge. On top, room for the status strip. */
+  .board-area { flex: 1 1 0; min-height: 0; padding: 12px 0 6px; }
   #board { height: 100%; max-height: none; }
-  .side { flex: none; width: auto; gap: 14px; padding: 16px 18px; border-left: 0; border-top: 1px solid var(--line); }
+  /* The panel's colour reaches the bottom of the screen; its content stays above the home indicator. */
+  #app { padding-bottom: 0; }
+  .side { flex: none; width: auto; gap: 14px; padding: 16px 18px calc(16px + env(safe-area-inset-bottom)); border-left: 0; border-top: 1px solid var(--line); }
   .rank { flex-direction: row; align-items: baseline; gap: 10px; }
   .rank-value { font-size: 26px; }
   .games-link { align-self: auto; margin: 0 0 0 auto; }
-  .games { padding: 16px 16px 32px; }
+  .games { padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); }
   .game-row { flex-direction: column; align-items: stretch; gap: 8px; }
   .game-actions button { flex: 1; }
   .verdict { font-size: 24px; }
   /* After the game everything fits on the screen: the verdict and the margin in one line, a tighter
      count, the board a little smaller; the players, handicap and rules line wait for the next game. */
   #app.over .players, #app.over .handicap, #app.over .rules { display: none; }
-  #app.over .side { gap: 12px; padding-top: 12px; padding-bottom: 12px; }
+  #app.over .side { gap: 12px; padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .result { gap: 8px; }
   .verdict-line { flex-direction: row; align-items: baseline; gap: 12px; }
   .count th, .count td { padding: 2px 0; }
