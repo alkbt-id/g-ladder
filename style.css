@@ -100,16 +100,19 @@ button:focus-visible { outline: 2px solid var(--wood); outline-offset: 2px; }
 
 /* A phone, or any screen upright (an iPad in portrait): the board across the whole width, the panel under it. */
 @media (max-width: 720px), (orientation: portrait) {
-  #app { flex-direction: column; }
-  /* The panel takes the height its content needs, the board the rest; no 100dvh, which on the iPhone
-     home screen is taller than the space the page gets and cut the panel off below. */
+  /* The board's size and place come from the screen alone, never from what the panel shows: the board keeps the
+     room the panel needs during a game (--panel-room, the tallest of its states), and the panel takes the rest.
+     The app is a size container, so the board reads the space the page really gets (cqw, cqh); no 100dvh, which on
+     the iPhone home screen is taller than that space. */
+  #app { flex-direction: column; container-type: size; --panel-room: calc(348px + env(safe-area-inset-bottom)); }
   html { background: var(--panel); }
-  /* The board as wide as the screen: the wood's own margin is the only edge. On top, room for the status strip. */
-  .board-area { flex: 1 1 0; min-height: 0; padding: 12px 0 6px; }
+  /* The board as wide as the screen, unless the screen is too short for it and the panel's room: the wood's own
+     margin is the only edge. On top, room for the status strip. */
+  .board-area { flex: none; height: min(100cqw + 18px, 100cqh - var(--panel-room)); padding: 12px 0 6px; }
   #board { height: 100%; max-height: none; }
   /* The panel's colour reaches the bottom of the screen; its content stays above the home indicator. */
   #app { padding-bottom: 0; }
-  .side { flex: none; width: auto; gap: 14px; padding: 16px 18px calc(16px + env(safe-area-inset-bottom)); border-left: 0; border-top: 1px solid var(--line); }
+  .side { flex: 1 1 0; min-height: 0; width: auto; gap: 12px; padding: 16px 18px calc(16px + env(safe-area-inset-bottom)); border-left: 0; border-top: 1px solid var(--line); }
   .rank { flex-direction: row; align-items: baseline; gap: 10px; }
   .rank-value { font-size: 26px; }
   .games-link { align-self: auto; margin: 0 0 0 auto; }
@@ -117,13 +120,13 @@ button:focus-visible { outline: 2px solid var(--wood); outline-offset: 2px; }
   .game-row { flex-direction: column; align-items: stretch; gap: 8px; }
   .game-actions button { flex: 1; }
   .verdict { font-size: 24px; }
-  /* After the game everything fits on the screen: the verdict and the margin in one line, a tighter
-     count, the board a little smaller; the players, handicap and rules line wait for the next game. */
+  /* After the game everything fits in the panel's room: the verdict and the margin in one line, a tighter
+     count; the players, handicap and rules line wait for the next game. */
   #app.over .players, #app.over .handicap, #app.over .rules { display: none; }
-  #app.over .side { gap: 12px; padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  #app.over .side { gap: 10px; padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .result { gap: 8px; }
   .verdict-line { flex-direction: row; align-items: baseline; gap: 12px; }
-  .count th, .count td { padding: 2px 0; }
+  .count th, .count td { padding: 1px 0; line-height: 1.3; }
   .count tr.total th, .count tr.total td { padding-top: 5px; }
 }
 
